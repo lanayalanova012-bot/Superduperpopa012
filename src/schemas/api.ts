@@ -80,6 +80,46 @@ export const appearanceSchema = z.object({
   legsScore: z.number().min(0).max(100).optional().nullable(),
 });
 
+export const itemStateConfigSchema = z.object({
+  value: z.string(),
+  label: z.string(),
+  exposure_modifier: z.number(),
+  boldness_required: z.number(),
+});
+
+export const clothingItemSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: z.enum(["torso_underwear", "torso_outerwear", "lower_underwear", "lower_outerwear", "accessory"]),
+  zone: z.enum(["torso", "lower"]),
+  layer: z.enum(["naked", "underwear", "outerwear"]),
+  item_tags: z.array(z.string()),
+  states: z.array(itemStateConfigSchema).optional().nullable(),
+  currentState: z.string().optional().nullable(),
+  coverage_zone: z.enum(["torso", "lower", "legs", "head", "hands", "feet", "none"]).optional().nullable(),
+  social_signal: z.string().optional().nullable(),
+  description: z.string().optional().nullable(),
+  base_exposure: z.number(),
+});
+
+export const activeOutfitSchema = z.object({
+  torso_underwear: clothingItemSchema.nullable(),
+  torso_outerwear: clothingItemSchema.nullable(),
+  lower_underwear: clothingItemSchema.nullable(),
+  lower_outerwear: clothingItemSchema.nullable(),
+  accessories: z.array(clothingItemSchema),
+});
+
+export const heroineWardrobeStateSchema = z.object({
+  items: z.array(clothingItemSchema),
+  active: activeOutfitSchema,
+  boldness: z.number().min(0).max(100),
+  corruption: z.number().min(0).max(100),
+  baseShame: z.number().min(0).max(100),
+  bagItems: z.array(z.string()).optional(),
+  balance: z.number().optional(),
+});
+
 export const userProfileSchema = z.object({
   name: z.string().max(100),
   gender: z.enum(["Мужской", "Женский", "Другой"]),
@@ -92,6 +132,7 @@ export const userProfileSchema = z.object({
   detailedAnalysis: z.string().max(50000).optional().nullable(),
   imageSceneDescription: z.string().max(50000).optional().nullable(),
   plotContext: z.string().max(50000).optional().nullable(),
+  wardrobe: heroineWardrobeStateSchema.optional().nullable(),
 });
 
 export const storyLogSchema = z.object({

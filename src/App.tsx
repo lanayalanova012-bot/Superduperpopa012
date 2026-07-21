@@ -405,6 +405,15 @@ export default function App() {
     setSharedFacts(prev => [newGossip, ...prev]);
   }, [setSharedFacts]);
 
+  const handleUpdateWardrobe = useCallback((newWardrobe: any) => {
+    if (userProfile) {
+      setUserProfile({
+        ...userProfile,
+        wardrobe: newWardrobe
+      });
+    }
+  }, [userProfile, setUserProfile]);
+
   const handleResetGame = useCallback(() => {
     setShowResetConfirm(true);
   }, []);
@@ -761,6 +770,10 @@ export default function App() {
               profilePlotContext={profilePlotContext}
               openEditProfile={openProfileModal}
               handleResetData={handleResetGame}
+              onUpdateWardrobe={handleUpdateWardrobe}
+              currentLocation={currentLocation}
+              gameClock={gameClock}
+              setGameClock={setGameClock}
             />
           )}
 

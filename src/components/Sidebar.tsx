@@ -42,7 +42,7 @@ export const Sidebar = memo(function Sidebar({
         <span className="text-xs font-bold uppercase tracking-wider text-neutral-500 text-left">
           Ваше сюжетное пространство
         </span>
-        <div className="grid grid-cols-4 gap-1 p-1 bg-neutral-950 rounded-lg border border-neutral-800/50">
+        <div className="grid grid-cols-5 gap-1 p-1 bg-neutral-950 rounded-lg border border-neutral-800/50">
           <button
             onClick={() => { setActiveTab("chat"); }}
             className={`py-1.5 text-[11px] font-medium rounded-md transition-all cursor-pointer ${
@@ -82,6 +82,16 @@ export const Sidebar = memo(function Sidebar({
             }`}
           >
             Сплетни
+          </button>
+          <button
+            onClick={() => { setActiveTab("profile"); }}
+            className={`py-1.5 text-[11px] font-medium rounded-md transition-all cursor-pointer ${
+              activeTab === "profile" 
+                ? "bg-neutral-800 text-white shadow-sm font-semibold" 
+                : "text-neutral-400 hover:text-neutral-200"
+            }`}
+          >
+            Профиль
           </button>
         </div>
 

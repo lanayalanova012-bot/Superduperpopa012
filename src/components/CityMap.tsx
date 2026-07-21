@@ -19,67 +19,13 @@ import {
   Heart,
   ShieldAlert,
   Frown,
-  RefreshCw
+  RefreshCw,
+  ShoppingBag,
+  Sun,
+  Dumbbell
 } from "lucide-react";
 import { Character, SharedFact } from "../types";
-
-export interface LocationDetails {
-  id: string;
-  name: string;
-  description: string;
-  theme: string;
-  iconName: "Home" | "Briefcase" | "Wrench" | "Layers" | "Wine";
-  color: string;
-  coords: { x: number; y: number }; // Percentage coords for the 2D map grid
-}
-
-export const LOCATIONS: LocationDetails[] = [
-  {
-    id: "apartment",
-    name: "Квартира Макса",
-    description: "Ваш общий дом с мужем. Здесь тепло, но витает дух растущих подозрений. Макс ждет вас тут по вечерам.",
-    theme: "from-amber-950/45 via-neutral-900 to-neutral-950 border-amber-500/25",
-    iconName: "Home",
-    color: "text-amber-400 bg-amber-500/10 border-amber-500/30",
-    coords: { x: 20, y: 30 }
-  },
-  {
-    id: "office",
-    name: "Офис",
-    description: "Бизнес-центр. Идеальное прикрытие, чтобы задерживаться допоздна, прикрываясь важными отчетами.",
-    theme: "from-sky-950/45 via-neutral-900 to-neutral-950 border-sky-500/25",
-    iconName: "Briefcase",
-    color: "text-sky-400 bg-sky-500/10 border-sky-500/30",
-    coords: { x: 75, y: 25 }
-  },
-  {
-    id: "garage",
-    name: "Гараж Артёма",
-    description: "Мужской клуб, пропитанный бензином и секретами. Артём и Михалыч проводят тут лучшие часы.",
-    theme: "from-emerald-950/45 via-neutral-900 to-neutral-950 border-emerald-500/25",
-    iconName: "Wrench",
-    color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30",
-    coords: { x: 30, y: 75 }
-  },
-  {
-    id: "staircase",
-    name: "Подъезд",
-    description: "Лестничный пролет. Отсюда Семёныч и соседи ведут круглосуточную слежку и собирают все сплетни дома.",
-    theme: "from-zinc-800/40 via-neutral-900 to-neutral-950 border-zinc-700/25",
-    iconName: "Layers",
-    color: "text-zinc-400 bg-zinc-500/10 border-zinc-500/30",
-    coords: { x: 50, y: 50 }
-  },
-  {
-    id: "club",
-    name: "Ночной клуб",
-    description: "Полумрак, неоновый свет «Неона» и громкие басы. Убежище для ваших самых развратных и пьяных желаний.",
-    theme: "from-fuchsia-950/45 via-neutral-900 to-neutral-950 border-fuchsia-500/25",
-    iconName: "Wine",
-    color: "text-fuchsia-400 bg-fuchsia-500/10 border-fuchsia-500/30",
-    coords: { x: 80, y: 70 }
-  }
-];
+import { LOCATIONS, LocationDetails } from "../utils/locations";
 
 interface CityMapProps {
   currentLocation: string;
@@ -310,6 +256,10 @@ export const CityMap = memo(function CityMap({
       case "Wrench": return <Wrench className={size} />;
       case "Layers": return <Layers className={size} />;
       case "Wine": return <Wine className={size} />;
+      case "Heart": return <Heart className={size} />;
+      case "ShoppingBag": return <ShoppingBag className={size} />;
+      case "Sun": return <Sun className={size} />;
+      case "Dumbbell": return <Dumbbell className={size} />;
       default: return <MapPin className={size} />;
     }
   };

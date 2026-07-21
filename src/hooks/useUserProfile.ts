@@ -2,6 +2,7 @@ import { useState, useEffect, Dispatch, SetStateAction, FormEvent, useCallback }
 import { UserProfile, Character } from "../types";
 import { safeSetLocalStorage, compressImage } from "../utils/helpers";
 import { api } from "../api/client";
+import { getInitialWardrobeState } from "../utils/wardrobe";
 
 export function useUserProfile(
   setCharacters: Dispatch<SetStateAction<Character[]>>,
@@ -265,7 +266,8 @@ export function useUserProfile(
       detailedAnalysis: profileDetailedAnalysis.trim() || undefined,
       imageSceneDescription: profileImageSceneDescription.trim() || undefined,
       plotContext: profilePlotContext.trim() || undefined,
-      attractiveness: profileAttractiveness
+      attractiveness: profileAttractiveness,
+      wardrobe: userProfile?.wardrobe || getInitialWardrobeState()
     };
 
     setUserProfile(profile);

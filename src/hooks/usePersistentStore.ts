@@ -3,6 +3,14 @@ import { UserProfile, Character, GroupChat, Message, SharedFact, StoryLog, Gossi
 import { CHARACTERS } from "../characters";
 import { getDbItem, setDbItem, clearDb } from "../utils/db";
 import { migrateLegacyStore } from "../utils/migrateLegacyStore";
+import { getInitialWardrobeState } from "../utils/wardrobe";
+
+function ensureWardrobe(state: RoleplayStoreState): RoleplayStoreState {
+  if (state.userProfile && !state.userProfile.wardrobe) {
+    state.userProfile.wardrobe = getInitialWardrobeState();
+  }
+  return state;
+}
 
 export interface RoleplayStoreState {
   userProfile: UserProfile | null;
@@ -43,7 +51,7 @@ function getInitialState(): RoleplayStoreState {
     if (unifiedSaved) {
       const parsed = JSON.parse(unifiedSaved);
       if (parsed && typeof parsed === "object") {
-        return {
+        return ensureWardrobe({
           userProfile: parsed.userProfile || null,
           characters: parsed.characters || [],
           groupChats: parsed.groupChats || [],
@@ -57,7 +65,7 @@ function getInitialState(): RoleplayStoreState {
           storyLog: parsed.storyLog || null,
           chatModes: parsed.chatModes || {},
           rumorLogs: parsed.rumorLogs || [],
-        };
+        });
       }
     }
   } catch (e) {
@@ -65,7 +73,7 @@ function getInitialState(): RoleplayStoreState {
   }
 
   // --- Fallback to Individual Legacy Keys ---
-  return migrateLegacyStore();
+  return ensureWardrobe(migrateLegacyStore());
 }
 
 function getInitialStateAfterClear(): RoleplayStoreState {

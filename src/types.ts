@@ -83,6 +83,54 @@ export interface UserProfile {
   imageSceneDescription?: string;
   plotContext?: string;
   attractiveness?: number;
+  wardrobe?: HeroineWardrobeState;
+}
+
+export type BodyZone = "torso" | "lower";
+export type ClothingLayer = "naked" | "underwear" | "outerwear";
+
+export interface ItemStateConfig {
+  value: string; // e.g., "closed", "half_open", "fully_open"
+  label: string; // Russian label e.g., "Полностью закрыта", "Приоткрыта", "Распахнута"
+  exposure_modifier: number; // 0.0 (fully covering/standard) to 1.0 (fully revealing)
+  boldness_required: number; // 0 to 100
+}
+
+export interface ClothingItem {
+  id: string;
+  name: string;
+  type: "torso_underwear" | "torso_outerwear" | "lower_underwear" | "lower_outerwear" | "accessory";
+  zone: BodyZone;
+  layer: ClothingLayer;
+  item_tags: string[];
+  states?: ItemStateConfig[];
+  currentState?: string; // Current state value e.g., "closed"
+  
+  // Specific for accessories:
+  coverage_zone?: "torso" | "lower" | "legs" | "head" | "hands" | "feet" | "none";
+  social_signal?: string; // e.g. "married", "smart", "rebellious", "formal", etc.
+  
+  description?: string;
+  base_exposure: number; // base exposure index, e.g. 0-100 (0 is totally covered, 100 is fully naked)
+  price?: number; // Cost of the item in rubles
+}
+
+export interface ActiveOutfit {
+  torso_underwear: ClothingItem | null;
+  torso_outerwear: ClothingItem | null;
+  lower_underwear: ClothingItem | null;
+  lower_outerwear: ClothingItem | null;
+  accessories: ClothingItem[];
+}
+
+export interface HeroineWardrobeState {
+  items: ClothingItem[]; // Owned items
+  active: ActiveOutfit; // Currently worn
+  boldness: number; // 0-100 (Heroine's courage level)
+  corruption: number; // 0-100 long-term parameter (ceiling of boldness)
+  baseShame: number; // 0-100 base shame in a vacuum
+  bagItems?: string[]; // Item IDs taken in the travel bag on-the-go
+  balance?: number; // Current budget in rubles (for buying clothes)
 }
 
 export interface GroupChat {

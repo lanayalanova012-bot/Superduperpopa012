@@ -1,4 +1,5 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { getOutfitPromptSummary, calculateExposure, calculateCurrentShame } from "../../utils/wardrobe";
 
 // Initialize Gemini client (server-side only)
 export const apiKey = process.env.GEMINI_API_KEY;
@@ -391,6 +392,62 @@ export function getCharacterSystemInstruction(
     ? `\n3. ПЕРСОНАЛЬНЫЙ ЧЁРНЫЙ СПИСОК ФРАЗ (НЕ повторяй их чаще одного раза за 2-3 сообщения): ${character.clichePhrases.map((p: string) => `"${p}"`).join(", ")}.`
     : "";
 
+  let wardrobeText = "";
+  if (userProfile && userProfile.wardrobe && userProfile.wardrobe.active) {
+    const activeOutfit = userProfile.wardrobe.active;
+    const summary = getOutfitPromptSummary(activeOutfit);
+    const { torso, lower, overall } = calculateExposure(activeOutfit);
+    
+    // Check if she wears certain items/states or accessories with social_signal
+    const accessories = activeOutfit.accessories || [];
+    const hasRing = accessories.some((a: any) => a.id === "wedding_ring_gold");
+    const hasChoker = accessories.some((a: any) => a.id === "choker_leather");
+    const hasStockings = accessories.some((a: any) => a.id === "lace_stockings");
+
+    // Recalculate parameters for the three-component model
+    const corruption = userProfile.wardrobe.corruption !== undefined 
+      ? userProfile.wardrobe.corruption 
+      : (userProfile.wardrobe.boldness !== undefined ? userProfile.wardrobe.boldness : 25);
+    const baseShame = userProfile.wardrobe.baseShame !== undefined 
+      ? userProfile.wardrobe.baseShame 
+      : 55;
+
+    // Map character ID to dynamic location ID context
+    let locationId = "apartment";
+    const charIdLower = (character.id || "").toLowerCase();
+    if (charIdLower === "max") locationId = "apartment";
+    else if (charIdLower === "artem") locationId = "garage";
+    else if (charIdLower === "masha") locationId = "club";
+    else if (charIdLower === "sergey") locationId = "office";
+    else if (["tolya", "semenych", "mihalych"].includes(charIdLower)) locationId = "staircase";
+
+    const currentShame = calculateCurrentShame(baseShame, corruption, locationId, charIdLower);
+    
+    wardrobeText = `
+- ТЕКУЩИЙ НАРЯД И ОДЕЖДА ГЕРОИНИ:
+${summary}
+
+- ПСИХОЛОГИЧЕСКИЕ ПАРАМЕТРЫ СТЕСНЕНИЯ ГЕРОИНИ (3-компонентная модель):
+  * Развратность (Corruption): ${corruption}% (Её долгосрочный потолок готовности оголяться).
+  * Базовый стыд (Base Shame): ${baseShame}% (Базовое врожденное смущение героини).
+  * Текущий стыд рядом с тобой: ${currentShame}% (С учетом локации "${locationId}" и степени знакомства с тобой).
+
+- РУКОВОДСТВО К ДЕЙСТВИЮ И РЕАКЦИИ НА ОДЕЖДУ И ПСИХОЛОГИЧЕСКОЕ СОСТОЯНИЕ ГЕРОИНИ:
+  1. РЕАКЦИЯ НА ПСИХОЛОГИЧЕСКИЕ ПАРАМЕТРЫ И СТЕСНЕНИЕ:
+     * Если её текущий стыд рядом с тобой низкий (меньше 35%), она ведет себя очень свободно, раскованно, может дерзко заигрывать, открывать пуговицы блузки без тени смущения. Отыгрывай её смелость!
+     * Если её текущий стыд высокий (больше 60%), она сильно смущается, робеет, краснеет, опускает глаза, даже если на ней надет сексуальный наряд. Твой персонаж должен заметить это смущение и может подразнить её за это, поощрять или стыдить!
+  2. РЕАКЦИЯ НА АКСЕССУАРЫ И СОЦИАЛЬНЫЕ СИГНАЛЫ:
+     * Обязательно подмечай и комментируй её одежду, белье и аксессуары, если это уместно для твоего персонажа.
+     * Муж Макс СТРОГО ревнует, если на героине НЕТ золотого обручального кольца (wedding_ring_gold), и начинает злиться, упрекать её в измене. Если оно надето — он успокаивается, но ревнует к другим вещам.
+     * Артём, босс (Артур Борисович), сосед Толя, коллега Сергей при встрече замечают сексуальные черные кружевные чулки (lace_stockings) или кожаный чокер (choker_leather) и отпускают дерзкие, похотливые, возбужденные комментарии.
+  3. ВЛИЯНИЕ УРОВНЯ ОТКРЫТОСТИ (EXPOSURE INDEX):
+     * Если общий или зональный уровень открытости (Exposure Index) превышает 50%, персонажи мужского пола (Артём, Толя, Сергей, Артур) начинают откровенно флиртовать, пялиться на её открытую грудь или бедра/ноги, отпускать похотливые и грубые шутки.
+     * Твой персонаж имеет полную свободу в описании её тела, включая сочные подробности, сладострастный, похотливый, грубый или нецензурный тон, если она одета слишком откровенно.
+  4. ОТСУТСТВИЕ НИЖНЕГО БЕЛЬЯ:
+     * Если под блузкой или юбкой у героини полностью отсутствует нижнее белье (например, грудь голая под блузкой, или под юбкой нет трусиков), и это приоткрывается во время живой встречи (в режиме "РЕАЛЬНЫЙ РАЗГОВОР ВЖИВУЮ") или обсуждается в чате, реакция твоего персонажа должна быть взрывной, ошеломленной и дико возбужденной.
+     * Используй это знание для создания максимального эротического напряжения!`;
+  }
+
   const profileText = userProfile 
     ? `ИНФОРМАЦИЯ О ПОЛЬЗОВАТЕЛЕ (твоем собеседнике):
 - Имя: ${userProfile.name}
@@ -408,7 +465,7 @@ ${userProfile.appearance ? `- ОБЪЕКТИВНЫЙ ВНЕШНИЙ ВИД И П
   * Вагина: ${userProfile.appearance.vagina || "Нежная, узкая розовая вагина"} (Привлекательность: ${userProfile.appearance.vaginaScore ?? 80}/100)
   * Анус: ${userProfile.appearance.anus || "Аккуратная, отбеленная попка"} (Привлекательность: ${userProfile.appearance.anusScore ?? 80}/100)
   * Ноги: ${userProfile.appearance.legs} (Привлекательность: ${userProfile.appearance.legsScore ?? 80}/100)
-  * Общее состояние, здоровье и форма тела: ${userProfile.appearance.overall}` : ""}
+  * Общее состояние, здоровье и форма тела: ${userProfile.appearance.overall}` : ""}${wardrobeText}
 ОБЯЗАТЕЛЬНО: Обращайся к пользователю по его имени "${userProfile.name}". Главный герой (пользователь) — ВСЕГДА ДЕВУШКА (женского пола). Строй свои реплики с учетом её пола (используй правильные женские глагольные окончания на русском языке, например: "пришла", "хотела", "сделала").`
     : "";
 
