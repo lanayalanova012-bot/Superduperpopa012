@@ -22,6 +22,7 @@ export interface Character {
   attitude: string; // Dynamic attitude towards user
   initialMessage: string;
   suggestedGreetings: string[];
+  clichePhrases?: string[];
   scales?: {
     trust: number; // 0-100
     love: number;  // 0-100

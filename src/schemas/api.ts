@@ -23,6 +23,7 @@ export const characterSchema = z.object({
   greeting: z.string().max(10000).optional().nullable(),
   initialMessage: z.string().max(10000).optional().nullable(),
   suggestedGreetings: z.array(z.string().max(1000)).max(100).optional().nullable(),
+  clichePhrases: z.array(z.string().max(500)).max(100).optional().nullable(),
   status: z.string().max(100).optional().nullable(),
   avatarColor: z.string().max(100).optional().nullable(),
   penisSize: z.number().optional().nullable(),
